@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Virtual Gaya Gesek - Pertemuan 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Konfigurasi MathJax untuk tampilan rumus yang profesional -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$']]
+            },
+            options: { enableMenu: false },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; scroll-behavior: smooth; }
+        .canvas-container { position: relative; width: 100%; height: 350px; background: white; border-radius: 1rem; overflow: hidden; border: 1px solid #e2e8f0; }
+        #frictionCanvas { width: 100%; height: 100%; }
+        .control-panel { background: white; padding: 1.5rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        input[type=range] { width: 100%; cursor: pointer; accent-color: #2563eb; }
+        .section-card { background: white; padding: 2.5rem; border-radius: 1.5rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid #f1f5f9; }
+        .solution-content { display: none; }
+        .solution-content.active { display: block; animation: slideDown 0.4s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-link { transition: all 0.3s ease; }
+        .nav-link:hover { transform: translateY(-2px); }
+        /* CSS untuk menjaga notasi matematika tetap sejajar dengan teks */
+        mjx-container { display: inline-block !important; vertical-align: middle; margin: 0 2px !important; }
+        mjx-container[display="true"] { display: block !important; margin: 1em 0 !important; text-align: center; }
+        p, li { line-height: 1.8; text-align: left; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800">
+    <div class="max-w-6xl mx-auto">
+        <!-- Navigasi -->
+        <nav class="mb-12 flex flex-wrap gap-3 justify-center sticky top-4 z-50">
+            <a href="#simulator" class="nav-link px-5 py-2.5 bg-blue-600 text-white rounded-full text-sm font-bold shadow-xl hover:bg-blue-700 transition-all">Simulator</a>
+            <a href="#materi" class="nav-link px-5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-full text-sm font-bold shadow-sm hover:bg-slate-50 transition-all">Materi</a>
+            <a href="#contoh" class="nav-link px-5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-full text-sm font-bold shadow-sm hover:bg-slate-50 transition-all">Contoh Soal</a>
+            <a href="#latihan-mandiri" class="nav-link px-5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-full text-sm font-bold shadow-sm hover:bg-slate-50 transition-all">Latihan Mandiri</a>
+        </nav>
+
+        <header class="mb-12 text-center" id="simulator">
+            <div class="inline-block px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-xs font-black uppercase tracking-widest mb-4">Pertemuan 3</div>
+            <h1 class="text-4xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Lab Virtual Gaya Gesek</h1>
+            <p class="text-slate-500 text-lg max-w-3xl mx-auto">Analisis dinamika gerak benda pada bidang datar menggunakan simulasi interaktif untuk memahami hambatan statis dan kinetis.</p>
+        </header>
+
+        <!-- SIMULATOR SECTION -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+            <div class="lg:col-span-4 space-y-6">
+                <div class="control-panel border-t-4 border-blue-600">
+                    <h2 class="text-lg font-bold mb-6 flex items-center gap-2 text-slate-800"><i data-lucide="settings-2" class="text-blue-600"></i> Kontrol Simulasi</h2>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2 text-sm font-bold text-slate-700"><label>Atur Posisi Benda ($x$)</label><span id="val-pos" class="text-indigo-600 font-mono text-xs">50%</span></div>
+                            <input type="range" id="input-pos" min="0" max="100" value="50">
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex justify-between mb-2 text-sm font-bold text-slate-700"><label>Massa Benda ($m$)</label><span id="val-mass" class="text-blue-600 font-mono text-xs">10 kg</span></div>
+                            <input type="range" id="input-mass" min="1" max="50" value="10">
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex justify-between mb-2 text-sm font-bold text-red-600"><label>Gaya Tarik ($F$)</label><span id="val-fext" class="font-mono text-xs font-bold text-red-500">0 N</span></div>
+                            <input type="range" id="input-fext" min="0" max="200" step="1" value="0">
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="grid grid-cols-2 gap-4 text-slate-700 text-center">
+                                <div><label class="text-[10px] font-bold text-orange-600 uppercase tracking-widest block mb-1">$\mu_s$ (Statik)</label><input type="range" id="input-mus" min="0" max="1" step="0.01" value="0.50"><span id="val-mus" class="text-xs font-mono">0.50</span></div>
+                                <div><label class="text-[10px] font-bold text-orange-600 uppercase tracking-widest block mb-1">$\mu_k$ (Kinetik)</label><input type="range" id="input-muk" min="0" max="1" step="0.01" value="0.30"><span id="val-muk" class="text-xs font-mono">0.30</span></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button id="start-btn" class="flex-grow py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg"><i data-lucide="play" size="18" id="play-icon"></i> <span id="play-text">Mulai</span></button>
+                            <button id="reset-btn" class="w-14 py-3 bg-slate-200 text-slate-600 rounded-xl font-bold hover:bg-slate-300 flex items-center justify-center transition-all active:scale-95 shadow-md"><i data-lucide="rotate-ccw" size="18"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6 text-center">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-bold text-slate-800 uppercase tracking-widest text-xs flex items-center gap-2"><i data-lucide="activity" class="text-blue-500"></i> Diagram Benda Bebas</h2>
+                        <span id="status-badge" class="px-4 py-1 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-500 shadow-sm transition-colors tracking-tighter">Benda Diam</span>
+                    </div>
+                    <div class="canvas-container shadow-inner bg-slate-50"><canvas id="frictionCanvas"></canvas></div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center"><p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">$N$ (Normal)</p><p id="calc-normal" class="text-lg font-black text-emerald-700">100 N</p></div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center"><p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">$f_{s,max}$</p><p id="calc-fsmax" class="text-lg font-black text-red-700">50 N</p></div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center border-orange-100"><p class="text-[9px] text-orange-400 font-bold uppercase tracking-widest">$f$ Aktif</p><p id="calc-factive" class="text-lg font-black text-orange-700">0 N</p></div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm text-center border-indigo-100"><p class="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">$a$ ($m/s^2$)</p><p id="calc-acc" class="text-lg font-black text-indigo-700">0</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card border-l-8 border-slate-800 bg-slate-900 text-slate-300">
+            <div class="flex items-center gap-3 mb-6"><i data-lucide="calculator" class="text-blue-400" size="24"></i><h2 class="text-xl font-black text-white uppercase tracking-tight">Terminal Analisis Fisika</h2></div>
+            <div id="detailed-analysis-box" class="space-y-6 text-sm leading-relaxed"></div>
+        </div>
+
+        <!-- SECTION: MATERI -->
+        <section id="materi" class="section-card border-l-8 border-blue-500">
+            <h2 class="text-3xl font-black text-slate-900 mb-8 flex items-center gap-3"><i data-lucide="book-open" class="text-blue-600"></i> Materi Pembelajaran</h2>
+            <div class="text-slate-600 text-lg leading-relaxed">
+                <p>Gaya gesek ($f$) bekerja pada permukaan kontak antara dua benda yang arahnya selalu berlawanan dengan arah gerak atau kecenderungan gerak benda tersebut. Besar gaya gesek bergantung pada kekasaran permukaan dan Gaya Normal ($N$).</p>
+                <div class="grid md:grid-cols-2 gap-6 my-8 bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center text-slate-900">
+                    <div><h4 class="font-bold text-indigo-700 mb-2 uppercase text-xs">1. Gaya Gesek Statis ($f_s$)</h4><p class="text-sm">Bekerja pada benda diam. Ambang batas geraknya adalah $f_{s,max} = \mu_s \cdot N$. Gaya ini menyeimbangkan gaya penarik sampai titik kritis.</p></div>
+                    <div><h4 class="font-bold text-indigo-700 mb-2 uppercase text-xs">2. Gaya Gesek Kinetis ($f_k$)</h4><p class="text-sm">Bekerja pada benda yang sedang meluncur dengan nilai konstan $f_k = \mu_k \cdot N$. Nilai ini biasanya lebih kecil dari hambatan statis maksimum.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CONTOH SOAL (4 MODEL) -->
+        <section id="contoh" class="section-card border-l-8 border-emerald-500 text-slate-700">
+            <h2 class="text-3xl font-black text-slate-900 mb-8 flex items-center gap-3"><i data-lucide="lightbulb" class="text-emerald-600"></i> Contoh Soal Variatif (4 Model)</h2>
+            <div class="space-y-6">
+                <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-100 shadow-sm">
+                    <span class="px-2 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded mb-2 inline-block uppercase tracking-widest">Model 1: Ambang Batas Gerak</span>
+                    <p class="font-bold mb-4">Sebuah peti bermassa $20$ kg diletakkan di lantai datar dengan koefisien gesek statis $\mu_s = 0,5$. Berapakah gaya horizontal minimal agar peti tepat akan mulai bergerak?</p>
+                    <button onclick="toggleSolution('sol-c1')" class="text-xs font-black text-emerald-600 flex items-center gap-1 hover:underline mt-4"><i data-lucide="eye" size="14"></i> Lihat Jawaban</button>
+                    <div id="sol-c1" class="solution-content mt-4 p-5 bg-white rounded-xl border border-emerald-100 text-sm space-y-2 leading-relaxed">
+                        <p>1. Hitung Gaya Normal ($N = m \cdot g$): $20 \cdot 10 = 200$ N. 2. Hitung Gaya Minimal ($f_{s,max} = \mu_s \cdot N$): $0,5 \cdot 200 = 100$ N.</p>
+                        <p class="font-bold text-emerald-700 italic">Kesimpulan: Diperlukan gaya minimal 100 N agar benda tepat akan bergerak.</p>
+                    </div>
+                </div>
+                <div class="p-6 bg-blue-50 rounded-2xl border border-blue-100 shadow-sm">
+                    <span class="px-2 py-1 bg-blue-600 text-white text-[10px] font-bold rounded mb-2 inline-block uppercase tracking-widest">Model 2: Identifikasi Status Gerak</span>
+                    <p class="font-bold mb-4">Balok $10$ kg ditarik gaya horizontal $40$ N. Jika $\mu_s = 0,5$ dan $\mu_k = 0,3$, apakah balok tersebut meluncur?</p>
+                    <button onclick="toggleSolution('sol-c2')" class="text-xs font-black text-blue-600 flex items-center gap-1 hover:underline mt-4"><i data-lucide="eye" size="14"></i> Lihat Jawaban</button>
+                    <div id="sol-c2" class="solution-content mt-4 p-5 bg-white rounded-xl border border-blue-100 text-sm space-y-2 leading-relaxed">
+                        <p>1. Hitung ambang batas: $f_{s,max} = \mu_s \cdot m \cdot g = 0,5 \cdot 100 = 50$ N. 2. Bandingkan Gaya Tarik ($40$ N) dengan $f_{s,max}$ ($50$ N). Karena $40 < 50$, benda tetap DIAM.</p>
+                    </div>
+                </div>
+                <div class="p-6 bg-orange-50 rounded-2xl border border-orange-100 shadow-sm">
+                    <span class="px-2 py-1 bg-orange-600 text-white text-[10px] font-bold rounded mb-2 inline-block uppercase tracking-widest">Model 3: Menghitung Percepatan</span>
+                    <p class="font-bold mb-4">Balok $5$ kg ditarik gaya horizontal $30$ N pada lantai kasar ($\mu_k = 0,2$). Hitunglah percepatan yang dialami balok!</p>
+                    <button onclick="toggleSolution('sol-c3')" class="text-xs font-black text-orange-600 flex items-center gap-1 hover:underline mt-4"><i data-lucide="eye" size="14"></i> Lihat Jawaban</button>
+                    <div id="sol-c3" class="solution-content mt-4 p-5 bg-white rounded-xl border border-orange-100 text-sm space-y-2 leading-relaxed text-slate-600 text-left">
+                        <p>1. $N = 50$ N. 2. $f_k = \mu_k \cdot N = 0,2 \cdot 50 = 10$ N. 3. Resultan Gaya: $30 - 10 = 20$ N. 4. Percepatan: $20 / 5 = 4 \, m/s^2$.</p>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-100 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="px-2 py-1 bg-slate-600 text-white text-[10px] font-bold rounded mb-2 inline-block uppercase tracking-widest">Model 4: Menentukan Massa Benda</span>
+                    <p class="font-bold mb-4">Benda tepat akan bergerak jika ditarik gaya $15$ N dengan koefisien gesek statis $0,3$. Berapakah massa benda tersebut?</p>
+                    <button onclick="toggleSolution('sol-c4')" class="text-xs font-black text-slate-600 flex items-center gap-1 hover:underline mt-4"><i data-lucide="eye" size="14"></i> Lihat Jawaban</button>
+                    <div id="sol-c4" class="solution-content mt-4 p-5 bg-white rounded-xl border border-slate-200 text-sm space-y-2 leading-relaxed">
+                        <p>1. $F = f_{s,max} = \mu_s \cdot m \cdot g \rightarrow 15 = 0,3 \cdot m \cdot 10$. 2. $15 = 3m \rightarrow m = 5$ kg.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: LATIHAN MANDIRI (4 SOAL) -->
+        <section id="latihan-mandiri" class="section-card border-l-8 border-red-500 text-slate-700">
+            <h2 class="text-3xl font-black text-slate-900 mb-8 flex items-center gap-3"><i data-lucide="pencil" class="text-red-600"></i> Latihan Mandiri (4 Soal)</h2>
+            <div class="grid gap-6">
+                <div class="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-semibold mb-3 text-sm">1. Sebuah balok bermassa $10$ kg berada pada lantai datar dengan $\mu_s = 0,4$. Jika ditarik gaya horizontal $30$ N, berapakah besar gaya gesek yang bekerja?</p>
+                    <button onclick="toggleSolution('sol-l1')" class="text-[10px] font-black text-red-600 uppercase hover:underline">Cek Kunci</button>
+                    <div id="sol-l1" class="solution-content mt-4 p-4 bg-white border border-red-100 rounded-xl text-xs text-slate-600 leading-relaxed"><p>Ambang batas $f_{s,max} = 40$ N. Karena tarikan $30$ N < $40$ N, benda diam. Gaya gesek yang bekerja adalah 30 N.</p></div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-semibold mb-3 text-sm">2. Berapa koefisien gesek kinetik jika benda bermassa $10$ kg ditarik gaya $50$ N dan bergerak dengan kecepatan tetap?</p>
+                    <button onclick="toggleSolution('sol-l2')" class="text-[10px] font-black text-red-600 uppercase hover:underline">Cek Kunci</button>
+                    <div id="sol-l2" class="solution-content mt-4 p-4 bg-white border border-red-100 rounded-xl text-xs text-slate-600 leading-relaxed"><p>Kecepatan tetap berarti $\sum F = 0$, maka $F = f_k = 50$ N. $50 = \mu_k \cdot 100 \rightarrow \mu_k = 0,5$.</p></div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-semibold mb-3 text-sm">3. Hitung percepatan sistem jika benda bermassa $2$ kg ditarik gaya horizontal $20$ N pada lantai dengan koefisien kinetik $0,2$!</p>
+                    <button onclick="toggleSolution('sol-l3')" class="text-[10px] font-black text-red-600 uppercase hover:underline">Cek Kunci</button>
+                    <div id="sol-l3" class="solution-content mt-4 p-4 bg-white border border-red-100 rounded-xl text-xs text-slate-600 leading-relaxed"><p>$f_k = 0,2 \cdot 20 = 4$ N. Maka percepatan $a = (20 - 4) / 2 = 8 \, m/s^2$.</p></div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-semibold mb-3 text-sm">4. Benda bermassa $5$ kg meluncur dengan percepatan $2 \, m/s^2$ setelah ditarik gaya $25$ N. Berapakah gaya gesek kinetik yang bekerja?</p>
+                    <button onclick="toggleSolution('sol-l4')" class="text-[10px] font-black text-red-600 uppercase hover:underline">Cek Kunci</button>
+                    <div id="sol-l4" class="solution-content mt-4 p-4 bg-white border border-red-100 rounded-xl text-xs text-slate-600 leading-relaxed"><p>$\sum F = m \cdot a \rightarrow 25 - f_k = 5 \cdot 2 \rightarrow f_k = 15$ N.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-slate-400 text-xs pb-16">&copy; 2024 Lab Fisika SMA SLH Plus &bull; Geraldo Rumapea, S.Pd.</footer>
+    </div>
+
+    <script>
+        const state = { mass: 10, fext: 0, mus: 0.50, muk: 0.30, g: 10, pos: 50, vel: 0, isMoving: false, isRunning: false, lastTime: 0 };
+        let canvas, ctx, inputs, displays;
+
+        function initElements() {
+            canvas = document.getElementById('frictionCanvas'); ctx = canvas.getContext('2d');
+            inputs = { mass: document.getElementById('input-mass'), fext: document.getElementById('input-fext'), pos: document.getElementById('input-pos'), mus: document.getElementById('input-mus'), muk: document.getElementById('input-muk') };
+            displays = { mass: document.getElementById('val-mass'), fext: document.getElementById('val-fext'), pos: document.getElementById('val-pos'), normal: document.getElementById('calc-normal'), fsmax: document.getElementById('calc-fsmax'), factive: document.getElementById('calc-factive'), acc: document.getElementById('calc-acc'), status: document.getElementById('status-badge'), detailedAnalysis: document.getElementById('detailed-analysis-box'), playIcon: document.getElementById('play-icon'), playText: document.getElementById('play-text'), startBtn: document.getElementById('start-btn') };
+        }
+
+        function toggleSolution(id) { const el = document.getElementById(id); if (el) el.classList.toggle('active'); }
+
+        function calculatePhysics() {
+            if (!displays) return { a: 0, fActive: 0 };
+            const N = state.mass * state.g; const fsMax = state.mus * N; const fk = state.muk * N;
+            let a = 0, fActive = 0, statusText = "Diam";
+
+            if (!state.isMoving) {
+                if (state.fext > fsMax + 0.05) { 
+                    if (state.isRunning) state.isMoving = true;
+                    statusText = "Mulai Bergerak"; fActive = fk; a = (state.fext - fk) / state.mass; 
+                } else { fActive = state.fext; a = 0; statusText = state.fext > 0 ? "Diam (Statik)" : "Diam (Setimbang)"; }
+            } else {
+                fActive = fk; a = (state.fext - fk) / state.mass;
+                if (Math.abs(state.vel) < 0.01 && a <= 0) { a = 0; state.vel = 0; state.isMoving = false; statusText = "Berhenti"; }
+                else { statusText = "Sedang Meluncur"; }
+            }
+
+            displays.normal.innerText = N.toFixed(0) + " N";
+            displays.fsmax.innerText = fsMax.toFixed(1) + " N";
+            displays.factive.innerText = fActive.toFixed(1) + " N";
+            displays.acc.innerText = a.toFixed(2);
+            displays.status.innerText = statusText;
+            displays.status.className = `px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${state.isMoving ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`;
+
+            let html = `<div><strong class="text-blue-400">Tahap 1: Menentukan Gaya Normal</strong><br>Benda seberat $w = ${state.mass} \\cdot 10 = ${N}$ N berada di lantai datar. Maka Gaya Normal ($N$) adalah $${N}$ N.</div>`;
+            html += `<div><strong class="text-emerald-400">Tahap 2: Menghitung Ambang Statis</strong><br>Gaya gesek statis maksimal ($f_{s,max}$): $${state.mus} \\cdot ${N} = ${fsMax.toFixed(1)}$ N.</div>`;
+            const moving = state.fext > fsMax;
+            html += `<div><strong class="text-orange-400">Tahap 3: Analisis Status</strong><br>Hasil: benda <strong class="text-white">${moving || state.isMoving ? 'BERGERAK' : 'DIAM'}</strong>. Percepatan aktual: $${a.toFixed(2)}$ $m/s^2$.</div>`;
+            displays.detailedAnalysis.innerHTML = html;
+            if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([displays.detailedAnalysis]);
+            return { a, fActive };
+        }
+
+        function draw() {
+            if (!canvas || !ctx) return;
+            if (canvas.width !== canvas.clientWidth) { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const groundY = 280;
+            ctx.beginPath(); ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4; ctx.moveTo(0, groundY); ctx.lineTo(canvas.width, groundY); ctx.stroke();
+            const size = Math.max(40, Math.min(100, 40 + state.mass)); 
+            const x = (state.pos / 100) * (canvas.width - size), y = groundY - size;
+            ctx.fillStyle = "#2563eb"; ctx.fillRect(x, y, size, size);
+            ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2; ctx.strokeRect(x, y, size, size);
+            const physics = calculatePhysics();
+            if (state.fext > 0) drawArrow(x + size, y + size/2, x + size + 40, y + size/2, "#ef4444", "F");
+            if (physics.fActive > 0) drawArrow(x, y + size/2, x - 40, y + size/2, "#f97316", "f");
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, label) {
+            const headlen = 8, angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6)); ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6)); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+            ctx.fillStyle = color; ctx.font = "bold 10px Inter"; ctx.fillText(label, (x1 + x2) / 2, y1 - 10);
+        }
+
+        function loop(timestamp) {
+            const dt = (timestamp - state.lastTime) / 1000 || 0; state.lastTime = timestamp;
+            const p = calculatePhysics();
+            if (state.isRunning && state.isMoving) { state.vel += p.a * dt; state.pos += state.vel * 15 * dt; if (state.pos > 105) state.pos = -10; }
+            draw(); requestAnimationFrame(loop);
+        }
+
+        window.onload = () => { 
+            initElements();
+            if (typeof lucide !== 'undefined') lucide.createIcons(); 
+            inputs.pos.addEventListener('input', (e) => { state.pos = parseInt(e.target.value); displays.pos.innerText = state.pos + "%"; state.vel = 0; state.isMoving = false; });
+            inputs.mass.addEventListener('input', (e) => { state.mass = parseInt(e.target.value); displays.mass.innerText = state.mass + " kg"; state.vel = 0; state.isMoving = false; });
+            inputs.fext.addEventListener('input', (e) => { state.fext = parseInt(e.target.value); displays.fext.innerText = state.fext + " N"; });
+            inputs.mus.addEventListener('input', (e) => { state.mus = parseFloat(e.target.value); displays.mus.innerText = state.mus.toFixed(2); });
+            inputs.muk.addEventListener('input', (e) => { state.muk = parseFloat(e.target.value); displays.muk.innerText = state.muk.toFixed(2); });
+            displays.startBtn.addEventListener('click', () => { state.isRunning = !state.isRunning; if (state.isRunning) { displays.playIcon.setAttribute('data-lucide', 'pause'); displays.playText.innerText = "Jeda"; } else { displays.playIcon.setAttribute('data-lucide', 'play'); displays.playText.innerText = "Mulai"; } lucide.createIcons(); });
+            document.getElementById('reset-btn').addEventListener('click', () => { state.pos = parseInt(inputs.pos.value); state.vel = 0; state.isMoving = false; state.isRunning = false; displays.playIcon.setAttribute('data-lucide', 'play'); displays.playText.innerText = "Mulai"; lucide.createIcons(); });
+            requestAnimationFrame(loop); 
+        };
+    </script>
+</body>
+</html>
